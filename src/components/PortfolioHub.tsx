@@ -1,23 +1,14 @@
-import { useState, useMemo } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { useState } from 'react'
 import ThemeToggle from './ThemeToggle'
 import FilterBar, { type FilterType } from './FilterBar'
-import ProjectCard from './ProjectCard'
-import ProjectModal from './ProjectModal'
-import { projects } from '../projects/data.tsx'
+import WorkBar from '../projects/WorkBar'
+import QuantumSim from '../projects/QuantumSim'
+import DroneSwarm from '../projects/DroneSwarm'
+import GenArt from '../projects/GenArt'
+import OsLeadership from '../projects/OsLeadership'
 
 export default function PortfolioHub() {
   const [activeFilter, setActiveFilter] = useState<FilterType>('All');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  const filteredProjects = useMemo(() => {
-    if (activeFilter === 'All') return projects;
-    return projects.filter(project => project.tags.includes(activeFilter));
-  }, [activeFilter]);
-
-  const selectedProject = useMemo(() => {
-    return projects.find(p => p.id === selectedId) || null;
-  }, [selectedId]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
@@ -57,30 +48,20 @@ export default function PortfolioHub() {
 
       <FilterBar activeFilter={activeFilter} setActiveFilter={setActiveFilter} />
 
-      <main className="max-w-6xl mx-auto px-4 pb-32 space-y-16">
-        {filteredProjects.length > 0 ? (
-          filteredProjects.map((project) => (
-            <ProjectCard 
-              key={project.id} 
-              project={project} 
-              onClick={() => setSelectedId(project.id)} 
-            />
-          ))
-        ) : (
-          <div className="text-center py-20">
-            <p className="text-2xl text-gray-400 italic">No projects found for this category yet.</p>
-          </div>
-        )}
+      <main className="max-w-6xl mx-auto px-4 pb-32">
+        <div className="project-list space-y-16">
+          <WorkBar activeFilter={activeFilter} />
+          <QuantumSim activeFilter={activeFilter} />
+          <DroneSwarm activeFilter={activeFilter} />
+          <GenArt activeFilter={activeFilter} />
+          <OsLeadership activeFilter={activeFilter} />
+        </div>
+        
+        {/* CSS-only Empty State */}
+        <div className="no-projects-message hidden py-20 text-center">
+          <p className="text-2xl text-gray-400 italic">No projects found for this category yet.</p>
+        </div>
       </main>
-
-      <AnimatePresence>
-        {selectedProject && (
-          <ProjectModal 
-            project={selectedProject} 
-            onClose={() => setSelectedId(null)} 
-          />
-        )}
-      </AnimatePresence>
 
       <footer className="py-12 border-t border-gray-200 dark:border-gray-800 text-center text-gray-400 text-sm">
         <p>&copy; {new Date().getFullYear()} Portfolio Hub. Built with React, Vite, and Framer Motion.</p>
